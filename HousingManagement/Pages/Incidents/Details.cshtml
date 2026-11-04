@@ -10,7 +10,11 @@
 <div class="detail">
     <div class="detail-main">
         <h1>@Model.Incident.Title</h1>
-        <p><span class="badge @Model.Incident.Status.Css()">@Model.Incident.Status.ToPl()</span></p>
+        <p>
+            <span class="badge @Model.Incident.Status.Css()">@Model.Incident.Status.ToPl()</span>
+            <span class="badge @Model.Incident.Priority.Css()">Priorytet: @Model.Incident.Priority.ToPl()</span>
+            <span class="muted small">@(Model.Incident.PriorityIsAuto ? "ustalony automatycznie" : "ustawiony ręcznie")</span>
+        </p>
         <p class="pre">@Model.Incident.Description</p>
 
         <dl class="meta">
@@ -70,6 +74,21 @@
                     </select>
                 </label>
                 <button class="btn btn-small" type="submit">Zapisz status</button>
+            </form>
+            <hr />
+            <form method="post" asp-page-handler="Priority" class="stack">
+                <label>Priorytet
+                    <select name="priority">
+                        @foreach (var p in Enum.GetValues<IncidentPriority>().OrderByDescending(x => x))
+                        {
+                            <option value="@p" selected="@(p == Model.Incident.Priority)">@p.ToPl()</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn btn-small" type="submit">Zapisz priorytet</button>
+            </form>
+            <form method="post" asp-page-handler="AutoPriority" class="stack">
+                <button class="btn btn-small btn-secondary" type="submit">Ustaw automatycznie</button>
             </form>
             <hr />
             <form method="post" asp-page-handler="Assign" class="stack">

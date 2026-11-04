@@ -4,20 +4,26 @@
 
 <div class="page-head">
     <h1>Tablica zgłoszeń</h1>
-    <a class="btn" asp-page="Create">+ Nowe zgłoszenie</a>
 </div>
 
 <form method="get" class="filters">
     <input name="Q" value="@Model.Q" placeholder="Szukaj (tytuł, adres, miejsce)…" />
     @if (User.IsInRole(Roles.Admin))
     {
-        <select name="EstateId">
-            <option value="">Wszystkie osiedla</option>
-            @foreach (var e in Model.Estates)
-            {
-                <option value="@e.Id" selected="@(Model.EstateId == e.Id)">@e.Name</option>
-            }
-        </select>
+        <details class="multi">
+            <summary>
+                @if (Model.EstateIds.Count == 0) { <text>Osiedla: wszystkie</text> }
+                else if (Model.EstateIds.Count == 1) { <text>Osiedla: @Model.Estates.FirstOrDefault(e => e.Id == Model.EstateIds[0])?.Name</text> }
+                else { <text>Osiedla: wybrano @Model.EstateIds.Count</text> }
+            </summary>
+            <div class="multi-panel">
+                @foreach (var e in Model.Estates)
+                {
+                    <label class="check"><input type="checkbox" name="EstateIds" value="@e.Id" checked="@Model.EstateIds.Contains(e.Id)" /> @e.Name</label>
+                }
+                @if (Model.Estates.Count == 0) { <span class="muted small">Brak osiedli.</span> }
+            </div>
+        </details>
     }
     <label class="check"><input type="checkbox" name="Mine" value="true" checked="@Model.Mine" /> Tylko moje</label>
     <button class="btn btn-small" type="submit">Filtruj</button>
@@ -36,8 +42,9 @@
             }
             @foreach (var i in items)
             {
-                <a class="ticket" asp-page="Details" asp-route-id="@i.Id">
+                <a class="ticket @i.Priority.Css()" asp-page="Details" asp-route-id="@i.Id">
                     <strong>@i.Title</strong>
+                    <span><span class="badge @i.Priority.Css()">Priorytet: @i.Priority.ToPl()</span></span>
                     <span class="small">📍 @i.Address — @i.Location</span>
                     @if (i.Worker is not null) { <span class="small">🔧 @i.Worker.FullName</span> }
                     <span class="small muted">

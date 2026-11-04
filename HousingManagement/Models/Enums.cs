@@ -8,6 +8,14 @@ public enum IncidentStatus
     Resolved = 3     // Rozwiązane
 }
 
+public enum IncidentPriority
+{
+    Low = 0,       // Niski
+    Normal = 1,    // Normalny
+    High = 2,      // Wysoki
+    Critical = 3   // Krytyczny
+}
+
 public static class Roles
 {
     public const string User = "User";

@@ -11,7 +11,7 @@ public class IndexModel(AppDbContext db) : PageModel
 {
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
     [BindProperty(SupportsGet = true)] public bool Mine { get; set; }
-    [BindProperty(SupportsGet = true)] public int? EstateId { get; set; }
+    [BindProperty(SupportsGet = true)] public List<int> EstateIds { get; set; } = new();
 
     public List<Incident> Incidents { get; set; } = new();
     public List<Estate> Estates { get; set; } = new();
@@ -31,7 +31,7 @@ public class IndexModel(AppDbContext db) : PageModel
         if (isAdmin)
         {
             Estates = await db.Estates.OrderBy(e => e.Name).ToListAsync();
-            if (EstateId.HasValue) query = query.Where(i => i.EstateId == EstateId);
+            if (EstateIds.Count > 0) query = query.Where(i => EstateIds.Contains(i.EstateId));
         }
         else
         {
@@ -53,6 +53,6 @@ public class IndexModel(AppDbContext db) : PageModel
                                   || EF.Functions.Like(i.Location, like));
         }
 
-        Incidents = await query.OrderByDescending(i => i.CreatedAt).ToListAsync();
+        Incidents = await query.OrderByDescending(i => i.Priority).ThenByDescending(i => i.CreatedAt).ToListAsync();
     }
 }

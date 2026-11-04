@@ -42,10 +42,6 @@
                         Pracownicy
                     </a>
                 }
-                <a class="btn btn-small btn-icon" asp-page="/Incidents/Create">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    Nowe zgłoszenie
-                </a>
                 <div class="user-chip" title="@fullName">
                     <span class="avatar">@initials</span>
                     <span class="user-meta">
@@ -68,6 +64,16 @@
         </nav>
     </div>
 </header>
+
+@if (User.Identity?.IsAuthenticated == true && !((ViewContext.RouteData.Values["page"] as string) ?? "").StartsWith("/Incidents/Create", StringComparison.OrdinalIgnoreCase))
+{
+    <div class="actionbar container">
+        <a class="btn btn-icon" asp-page="/Incidents/Create">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nowe zgłoszenie
+        </a>
+    </div>
+}
 
 <main class="container">
     @if (TempData["Success"] is string ok)

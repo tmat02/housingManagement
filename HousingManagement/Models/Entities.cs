@@ -79,6 +79,12 @@ public class Incident
     public string Location { get; set; } = "";
 
     public IncidentStatus Status { get; set; } = IncidentStatus.Created;
+
+    /// <summary>Priorytet – domyślnie sugerowany automatycznie na podstawie treści zgłoszenia.</summary>
+    public IncidentPriority Priority { get; set; } = IncidentPriority.Normal;
+
+    /// <summary>true = priorytet ustawiony automatycznie, false = zmieniony ręcznie przez administratora.</summary>
+    public bool PriorityIsAuto { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

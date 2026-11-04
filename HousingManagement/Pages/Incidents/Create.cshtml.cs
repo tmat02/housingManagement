@@ -39,6 +39,33 @@ public class CreateModel(AppDbContext db, IFileStorage storage) : PageModel
         Input.Address = me?.Address ?? "";
     }
 
+    // Podgląd na żywo (wywoływany z formularza): sugerowany priorytet + możliwe duplikaty.
+    public async Task<IActionResult> OnGetPreviewAsync(string? title, string? description, string? address, string? location)
+    {
+        var suggestion = IncidentPriorityRules.Suggest(title, description);
+
+        var estateId = User.GetEstateId();
+        var open = await db.Incidents.AsNoTracking()
+            .Where(i => i.EstateId == estateId
+                     && (i.Status == IncidentStatus.Created || i.Status == IncidentStatus.InProgress))
+            .Select(i => new IncidentSnapshot(i.Id, i.Title, i.Address, i.Location))
+            .ToListAsync();
+
+        var duplicates = DuplicateDetector
+            .Find(new IncidentSnapshot(0, title ?? "", address ?? "", location ?? ""), open)
+            .Select(d => new { id = d.Id, title = d.Title, url = Url.Page("/Incidents/Details", new { id = d.Id }) })
+            .ToList();
+
+        return new JsonResult(new
+        {
+            priority = suggestion.Priority.ToString(),
+            label = suggestion.Priority.ToPl(),
+            css = suggestion.Priority.Css(),
+            reasons = suggestion.Reasons,
+            duplicates
+        });
+    }
+
     public async Task<IActionResult> OnPostAsync()
     {
         var files = Photos.Where(f => f.Length > 0 || !string.IsNullOrEmpty(f.FileName)).ToList();
@@ -59,6 +86,8 @@ public class CreateModel(AppDbContext db, IFileStorage storage) : PageModel
             Address = Input.Address.Trim(),
             Location = Input.Location.Trim(),
             Status = IncidentStatus.Created,
+            Priority = IncidentPriorityRules.Suggest(Input.Title, Input.Description).Priority,
+            PriorityIsAuto = true,
             ReporterId = User.GetId(),
             EstateId = User.GetEstateId()
         };

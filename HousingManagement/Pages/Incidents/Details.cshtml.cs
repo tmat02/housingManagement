@@ -65,6 +65,35 @@ public class DetailsModel(AppDbContext db, IFileStorage storage) : PageModel
         return RedirectToPage(new { id });
     }
 
+    public async Task<IActionResult> OnPostPriorityAsync(int id, IncidentPriority priority)
+    {
+        if (!User.IsInRole(Roles.Admin)) return Forbid();
+        var incident = await db.Incidents.FindAsync(id);
+        if (incident is null) return NotFound();
+        if (!Enum.IsDefined(priority)) return BadRequest();
+
+        incident.Priority = priority;
+        incident.PriorityIsAuto = false;
+        incident.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        TempData["Success"] = "Priorytet został zmieniony ręcznie.";
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostAutoPriorityAsync(int id)
+    {
+        if (!User.IsInRole(Roles.Admin)) return Forbid();
+        var incident = await db.Incidents.FindAsync(id);
+        if (incident is null) return NotFound();
+
+        incident.Priority = IncidentPriorityRules.Suggest(incident.Title, incident.Description).Priority;
+        incident.PriorityIsAuto = true;
+        incident.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        TempData["Success"] = "Priorytet został ustawiony automatycznie.";
+        return RedirectToPage(new { id });
+    }
+
     public async Task<IActionResult> OnPostCommentAsync(int id, string? text)
     {
         if (!User.IsInRole(Roles.Admin)) return Forbid();

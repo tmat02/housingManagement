@@ -11,6 +11,7 @@ public class StatsModel(AppDbContext db) : PageModel
 
     public int Total { get; set; }
     public int Open { get; set; }
+    public int CriticalOpen { get; set; }
     public int Last30Days { get; set; }
     public int PendingUsers { get; set; }
     public double? AvgResolutionDays { get; set; }
@@ -23,12 +24,15 @@ public class StatsModel(AppDbContext db) : PageModel
 
         // Dane są niewielkie – agregujemy w pamięci, aby uniknąć ograniczeń SQLite (np. daty).
         var incidents = await db.Incidents.AsNoTracking()
-            .Select(i => new { i.EstateId, i.Status, i.CreatedAt, i.UpdatedAt })
+            .Select(i => new { i.EstateId, i.Status, i.Priority, i.CreatedAt, i.UpdatedAt })
             .ToListAsync();
 
         Total = incidents.Count;
         ByStatus = all.ToDictionary(s => s, s => incidents.Count(i => i.Status == s));
         Open = ByStatus[IncidentStatus.Created] + ByStatus[IncidentStatus.InProgress];
+
+        CriticalOpen = incidents.Count(i => i.Priority == IncidentPriority.Critical
+            && (i.Status == IncidentStatus.Created || i.Status == IncidentStatus.InProgress));
 
         var since = DateTime.UtcNow.AddDays(-30);
         Last30Days = incidents.Count(i => i.CreatedAt >= since);

@@ -7,6 +7,7 @@
 <div class="stats">
     <div class="card stat"><div class="num">@Model.Total</div><div>Wszystkie zgłoszenia</div></div>
     <div class="card stat"><div class="num">@Model.Open</div><div>Otwarte (utworzone + w trakcie)</div></div>
+    <div class="card stat"><div class="num">@Model.CriticalOpen</div><div><span class="badge pr-critical">Krytyczne</span> otwarte</div></div>
     @foreach (var s in Enum.GetValues<IncidentStatus>())
     {
         <div class="card stat"><div class="num">@Model.ByStatus[s]</div><div><span class="badge @s.Css()">@s.ToPl()</span></div></div>

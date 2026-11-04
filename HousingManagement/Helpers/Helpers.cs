@@ -35,6 +35,27 @@ public static class StatusExtensions
     };
 }
 
+public static class PriorityExtensions
+{
+    public static string ToPl(this IncidentPriority p) => p switch
+    {
+        IncidentPriority.Low => "Niski",
+        IncidentPriority.Normal => "Normalny",
+        IncidentPriority.High => "Wysoki",
+        IncidentPriority.Critical => "Krytyczny",
+        _ => p.ToString()
+    };
+
+    public static string Css(this IncidentPriority p) => p switch
+    {
+        IncidentPriority.Low => "pr-low",
+        IncidentPriority.Normal => "pr-normal",
+        IncidentPriority.High => "pr-high",
+        IncidentPriority.Critical => "pr-critical",
+        _ => ""
+    };
+}
+
 public static class AuthHelper
 {
     public static async Task SignInUserAsync(HttpContext ctx, User user)
