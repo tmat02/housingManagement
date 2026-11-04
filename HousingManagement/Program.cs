@@ -84,3 +84,6 @@ app.MapGet("/files/{photoId:int}", [Authorize] async (int photoId, ClaimsPrincip
 
 app.MapRazorPages();
 app.Run();
+
+// Potrzebne projektowi testowemu (WebApplicationFactory<Program>).
+public partial class Program { }
