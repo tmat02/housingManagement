@@ -32,6 +32,7 @@ public class TestApp : WebApplicationFactory<Program>
         // Konfiguracja przez zmienne środowiskowe – Program.cs odczytuje ją przy starcie.
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", $"Data Source={Path.Combine(_tempDir, "test.db")}");
         Environment.SetEnvironmentVariable("Storage__UploadPath", UploadDir);
+        Environment.SetEnvironmentVariable("Seed__UseDemoData", "false"); // testy startują z pustej bazy
         Environment.SetEnvironmentVariable("Seed__AdminEmail", AdminEmail);
         Environment.SetEnvironmentVariable("Seed__AdminPassword", AdminPassword);
         Environment.SetEnvironmentVariable("Seed__Estates__0", "Osiedle Testowe A");

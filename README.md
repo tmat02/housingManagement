@@ -11,6 +11,23 @@ dotnet run
 Wymagany .NET SDK 8 (lub nowszy; przy nowszym SDK można zmienić `TargetFramework` w `HousingManagement.csproj`).
 Baza i dane początkowe tworzą się automatycznie przy pierwszym uruchomieniu.
 
+### Dane demonstracyjne
+Przy pierwszym uruchomieniu (gdy nie ma jeszcze pliku `App_Data/housing.db`) aplikacja kopiuje gotową bazę
+z `HousingManagement/SeedData/housing.demo.db`. Dzięki temu każdy widzi te same dane: 3 osiedla, 7 pracowników,
+8 kont użytkowników, 19 zgłoszeń o różnych priorytetach i statusach (w tym awaria zbiorcza i zgłoszenia po terminie).
+
+| Konto | Hasło |
+|---|---|
+| `admin@osiedle.local` (administrator) | `Admin123!` |
+| `jan.kowalski@example.com`, `anna.nowak@example.com` (Słoneczne) | `Pass` |
+| `maria.wisniewska@example.com`, `tomasz.zielinski@example.com` (Zielone) | `Pass` |
+| `katarzyna.wojcik@example.com`, `pawel.kaminski@example.com` (Parkowe) | `Pass` |
+| `piotr.mazur@example.com` (czeka na akceptację), `robert.szymanski@example.com` (zablokowany) | `Pass` |
+
+Aby zacząć od pustej bazy, ustaw `Seed:UseDemoData` na `false` w `appsettings.json` albo usuń `App_Data/housing.db`
+(przy `true` plik zostanie odtworzony z danych demonstracyjnych). Daty zgłoszeń w bazie demo są stałe, więc z czasem
+coraz więcej z nich będzie „po terminie”. Plik `App_Data/housing.db` nie jest w repozytorium (`.gitignore`).
+
 **Domyślne konto administratora** (zmień w `appsettings.json`, sekcja `Seed`, PRZED pierwszym uruchomieniem):
 `admin@osiedle.local` / `Admin123!`
 

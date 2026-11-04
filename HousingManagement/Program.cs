@@ -14,6 +14,19 @@ var builder = WebApplication.CreateBuilder(args);
 // --- Baza danych: SQLite (darmowa, plik lokalny) ---
 var connectionString = builder.Configuration.GetConnectionString("Default") ?? "Data Source=App_Data/housing.db";
 Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, "App_Data"));
+
+// Dane demonstracyjne: przy pierwszym uruchomieniu (brak pliku bazy) kopiujemy gotową bazę z SeedData,
+// dzięki czemu każdy po sklonowaniu repozytorium widzi te same konta, pracowników i zgłoszenia.
+if (builder.Configuration.GetValue("Seed:UseDemoData", false))
+{
+    var dbFile = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(connectionString).DataSource;
+    var demoFile = Path.Combine(builder.Environment.ContentRootPath, "SeedData", "housing.demo.db");
+    if (!string.IsNullOrWhiteSpace(dbFile) && !File.Exists(dbFile) && File.Exists(demoFile))
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(dbFile))!);
+        File.Copy(demoFile, dbFile);
+    }
+}
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(connectionString));
 
 // --- Pliki: lokalny folder konfigurowalny w appsettings.json (sekcja "Storage") ---
