@@ -144,4 +144,18 @@ public class BoardRulesTests(TestApp app)
         Assert.Contains("Po terminie", html);
         Assert.Contains("Awarie zbiorcze", html);
     }
+
+    // ---------- Osiedle użytkownika na tablicy ----------
+
+    [Fact]
+    public async Task Board_shows_the_users_own_estate_name()
+    {
+        var (_, _, email) = await NewUserAsync("B");
+        var client = await app.LoginAsync(email);
+
+        var html = await app.GetHtmlAsync(client, "/Incidents");
+
+        Assert.Contains("Osiedle Testowe B", html);
+        Assert.DoesNotContain("Osiedle Testowe A", html);
+    }
 }

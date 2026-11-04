@@ -1,4 +1,4 @@
-# Zgłoszenia osiedlowe – zarządzanie incydentami we wspólnocie mieszkaniowej
+# Osiedlomat – zarządzanie incydentami we wspólnocie mieszkaniowej
 
 Aplikacja webowa w **C# / ASP.NET Core 8 (Razor Pages)** z bazą **SQLite** (darmowa, plik lokalny)
 i zapisem zdjęć w **lokalnym folderze** konfigurowanym w `appsettings.json`.

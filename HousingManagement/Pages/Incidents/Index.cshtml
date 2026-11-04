@@ -18,6 +18,10 @@
 
 <div class="page-head">
     <h1>Tablica zgłoszeń</h1>
+    @if (!string.IsNullOrEmpty(Model.MyEstateName))
+    {
+        <span class="estate-chip" title="Twoje osiedle">🏘 @Model.MyEstateName</span>
+    }
 </div>
 
 <form method="get" class="filters">

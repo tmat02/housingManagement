@@ -3,13 +3,14 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] – Zgłoszenia osiedlowe</title>
+    <title>@ViewData["Title"] – Osiedlomat</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
 <header class="topbar">
     <div class="container topbar-inner">
-        <a class="brand" href="/">🏘️ Zgłoszenia osiedlowe</a>
+        <a class="brand" href="/"><img src="~/img/logo.svg" alt="" width="32" height="32" /><span>Osiedlomat</span></a>
         <nav class="nav">
             @{
                 var currentPage = (ViewContext.RouteData.Values["page"] as string) ?? "";
@@ -87,7 +88,7 @@
     @RenderBody()
 </main>
 
-<footer class="footer container">Portal zgłaszania incydentów we wspólnocie mieszkaniowej</footer>
+<footer class="footer container"><strong>Osiedlomat</strong> – portal zgłaszania i obsługi incydentów we wspólnocie mieszkaniowej</footer>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

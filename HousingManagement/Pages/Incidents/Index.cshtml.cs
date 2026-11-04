@@ -25,6 +25,8 @@ public class IndexModel(AppDbContext db, OutageService outageService) : PageMode
         IncidentStatus.Created, IncidentStatus.InProgress, IncidentStatus.Resolved, IncidentStatus.Cancelled
     };
 
+    public string? MyEstateName { get; set; }
+
     public string EstateName(int id) => Estates.FirstOrDefault(e => e.Id == id)?.Name ?? "";
 
     public async Task OnGetAsync()
@@ -43,6 +45,7 @@ public class IndexModel(AppDbContext db, OutageService outageService) : PageMode
         {
             var estateId = User.GetEstateId();
             query = query.Where(i => i.EstateId == estateId);
+            MyEstateName = await db.Estates.Where(e => e.Id == estateId).Select(e => e.Name).FirstOrDefaultAsync();
         }
 
         if (Mine)

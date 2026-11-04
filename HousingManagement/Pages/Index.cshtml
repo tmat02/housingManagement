@@ -3,14 +3,20 @@
 @{ ViewData["Title"] = "Strona główna"; }
 
 <section class="hero">
-    <h1>Zgłaszaj problemy na swoim osiedlu – szybko i w jednym miejscu</h1>
+    <img class="hero-logo" src="~/img/logo.svg" alt="Osiedlomat" width="88" height="88" />
+    <span class="eyebrow">Osiedlomat</span>
+    <h1>Wszystkie sprawy Twojego osiedla w jednym miejscu</h1>
     <p>
-        Portal dla mieszkańców wspólnot mieszkaniowych. Zgłoś awarię, usterkę lub inny incydent
-        (wraz ze zdjęciami), śledź jego status na wspólnej tablicy i otrzymuj komentarze od administracji.
+        Awaria windy, wyciek w piwnicy, brak prądu na klatce? Zgłoś problem w minutę, dołącz zdjęcia
+        i śledź jego los na wspólnej tablicy. Administracja widzi, co jest najpilniejsze, pilnuje terminów
+        i przydziela odpowiednich fachowców.
     </p>
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <a class="btn" asp-page="/Incidents/Index">Przejdź do tablicy zgłoszeń</a>
+        <div class="hero-actions">
+            <a class="btn" asp-page="/Incidents/Index">Przejdź do tablicy zgłoszeń</a>
+            <a class="btn btn-secondary" asp-page="/Incidents/Create">Nowe zgłoszenie</a>
+        </div>
     }
     else
     {
@@ -21,8 +27,99 @@
     }
 </section>
 
-<section class="features">
-    <div class="card"><h3>📝 Zgłaszanie</h3><p>Opisz problem, wskaż adres i miejsce, dodaj zdjęcia.</p></div>
-    <div class="card"><h3>📌 Tablica</h3><p>Zobacz zgłoszenia mieszkańców swojego osiedla pogrupowane według statusu.</p></div>
-    <div class="card"><h3>✅ Statusy</h3><p>Utworzono, przetwarzanie, anulowane lub rozwiązane – z komentarzem administratora.</p></div>
+<section class="stats-strip">
+    <div><strong>5</strong><span>automatycznych reguł wspierających administrację</span></div>
+    <div><strong>4 h</strong><span>na reakcję w sytuacji krytycznej</span></div>
+    <div><strong>24/7</strong><span>zgłoszenia o każdej porze</span></div>
+    <div><strong>1</strong><span>wspólna tablica osiedla</span></div>
 </section>
+
+<h2 class="section-title">Co potrafi Osiedlomat</h2>
+<section class="features">
+    <div class="card feature">
+        <div class="ico">📝</div>
+        <h3>Szybkie zgłaszanie</h3>
+        <p>Podaj adres i miejsce problemu, opisz usterkę i dołącz zdjęcia. Formularz od razu podpowiada priorytet i ostrzega, jeśli ktoś zgłosił już to samo.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">📌</div>
+        <h3>Przejrzysta tablica</h3>
+        <p>Zgłoszenia Twojego osiedla w czterech kolumnach według statusu. Wyszukiwarka, filtr „Moje” oraz podgląd priorytetu i pozostałego czasu na każdej karcie.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">🚦</div>
+        <h3>Inteligentne priorytety</h3>
+        <p>Wyciek gazu czy zalanie trafiają na górę listy automatycznie, a drobne sprawy nie zasłaniają pilnych. Administrator może zmienić priorytet ręcznie.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">⏱️</div>
+        <h3>Pilnowanie terminów</h3>
+        <p>Każde zgłoszenie ma czas na rozwiązanie zależny od priorytetu. Widzisz, ile go zostało, a przeterminowane sprawy są wyraźnie oznaczone.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">🔍</div>
+        <h3>Bez duplikatów</h3>
+        <p>Zanim wyślesz zgłoszenie, system pokaże podobne, jeszcze otwarte sprawy z Twojego osiedla. Dzięki temu administracja nie tonie w powtórzeniach.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">⚡</div>
+        <h3>Wykrywanie awarii zbiorczych</h3>
+        <p>Gdy kilku sąsiadów z jednego adresu zgłasza brak prądu, wody lub ogrzewania, Osiedlomat rozpoznaje awarię zbiorczą i automatycznie podnosi priorytet.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">👷</div>
+        <h3>Przydział fachowców</h3>
+        <p>Administrator przypisuje odpowiedzialnego pracownika, a system podpowiada hydraulika, elektryka czy specjalistę od windy z najmniejszą liczbą otwartych zadań.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">💬</div>
+        <h3>Komentarze i statusy</h3>
+        <p>Utworzono, przetwarzanie, anulowane lub rozwiązane. Zamknięcie zgłoszenia zawsze ma uzasadnienie, więc wiadomo, co ostatecznie zrobiono.</p>
+    </div>
+    <div class="card feature">
+        <div class="ico">🔒</div>
+        <h3>Bezpieczne konta</h3>
+        <p>Każde konto zatwierdza administrator. Widzisz tylko zgłoszenia i zdjęcia swojego osiedla, a zablokowane konto traci dostęp od razu.</p>
+    </div>
+</section>
+
+<h2 class="section-title">Jak to działa</h2>
+<section class="steps">
+    <div class="step"><span class="num">1</span><h3>Załóż konto</h3><p>Wybierz swoje osiedle, podaj dane kontaktowe i poczekaj na akceptację administratora.</p></div>
+    <div class="step"><span class="num">2</span><h3>Zgłoś problem</h3><p>Opisz usterkę, wskaż miejsce i dodaj zdjęcia. Priorytet ustawi się sam.</p></div>
+    <div class="step"><span class="num">3</span><h3>Śledź postępy</h3><p>Obserwuj status, termin i komentarze administracji na tablicy osiedla.</p></div>
+    <div class="step"><span class="num">4</span><h3>Problem rozwiązany</h3><p>Zgłoszenie trafia do kolumny „Rozwiązane” razem z opisem wykonanej naprawy.</p></div>
+</section>
+
+<section class="two-col">
+    <div class="card">
+        <h3>🏠 Dla mieszkańców</h3>
+        <ul class="ticks">
+            <li>zgłaszanie usterek w częściach wspólnych i na terenie osiedla</li>
+            <li>podgląd, co dzieje się w Twojej okolicy</li>
+            <li>jasna informacja, ile czasu zostało na naprawę</li>
+            <li>zdjęcia przy zgłoszeniu, żeby nic nie trzeba było tłumaczyć</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3>🛠️ Dla administracji</h3>
+        <ul class="ticks">
+            <li>pełny przegląd wszystkich osiedli i filtr wielu osiedli naraz</li>
+            <li>statystyki: zgłoszenia krytyczne, po terminie, awarie zbiorcze</li>
+            <li>zarządzanie kontami, osiedlami i pracownikami</li>
+            <li>zmiana statusów, priorytetów i przypisań w jednym panelu</li>
+        </ul>
+    </div>
+</section>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="cta">
+        <h2>Dołącz do swojego osiedla</h2>
+        <p>Rejestracja zajmuje chwilę. Po akceptacji konta możesz od razu zgłaszać sprawy.</p>
+        <div class="hero-actions">
+            <a class="btn" asp-page="/Account/Register">Załóż konto</a>
+            <a class="btn btn-secondary" asp-page="/Account/Login">Mam już konto</a>
+        </div>
+    </section>
+}

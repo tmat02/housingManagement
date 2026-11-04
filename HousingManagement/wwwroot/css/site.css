@@ -165,3 +165,34 @@ td .inline-form{margin:0}
 tbody tr:last-child td{border-bottom:0}
 
 textarea.needs-comment{border-color:var(--progress);box-shadow:0 0 0 2px rgba(240,169,49,.25)}
+
+.estate-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:.92rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+
+/* ===== Osiedlomat: marka i strona główna ===== */
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px;font-size:1.2rem}
+.brand img{border-radius:9px;box-shadow:0 2px 10px rgba(59,91,219,.45)}
+.hero-logo{border-radius:22px;box-shadow:0 8px 30px rgba(59,91,219,.5);margin-bottom:14px}
+.eyebrow{display:block;text-transform:uppercase;letter-spacing:.2em;font-size:.8rem;font-weight:700;color:var(--primary-d);margin-bottom:10px}
+.stats-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 8px}
+.stats-strip div{background:rgba(14,17,26,.62);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;backdrop-filter:blur(8px)}
+.stats-strip strong{display:block;font-size:1.8rem;color:var(--primary-d)}
+.stats-strip span{color:var(--muted);font-size:.9rem}
+.section-title{text-align:center;margin:36px 0 18px;font-size:1.5rem}
+.feature{background:rgba(14,17,26,.62);transition:transform .15s,border-color .15s}
+.feature:hover{transform:translateY(-3px);border-color:rgba(122,160,255,.5)}
+.feature .ico{font-size:1.8rem;margin-bottom:6px}
+.feature h3{margin:0 0 6px}
+.feature p{margin:0;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:rgba(14,17,26,.62);border:1px solid var(--border);border-radius:14px;padding:20px;backdrop-filter:blur(8px)}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6c9bff,#3b5bdb);font-weight:700;margin-bottom:8px}
+.step h3{margin:0 0 4px}
+.step p{margin:0;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:36px}
+.two-col .card{background:rgba(14,17,26,.62)}
+.ticks{list-style:none;padding:0;margin:8px 0 0}
+.ticks li{position:relative;padding-left:26px;margin:8px 0;color:var(--muted)}
+.ticks li::before{content:"✔";position:absolute;left:0;color:var(--ok)}
+.cta{margin-top:36px;text-align:center;padding:36px 24px;border-radius:16px;border:1px solid var(--border);background:linear-gradient(135deg,rgba(59,91,219,.35),rgba(14,17,26,.7));backdrop-filter:blur(8px)}
+.cta h2{margin:0 0 6px}
+.cta p{color:var(--muted);margin:0 0 18px}
