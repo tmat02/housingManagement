@@ -1,6 +1,20 @@
 @page
+@using HousingManagement.Services
 @model HousingManagement.Pages.Incidents.IndexModel
 @{ ViewData["Title"] = "Tablica zgłoszeń"; }
+
+@if (Model.Outages.Count > 0)
+{
+    <div class="alert alert-outage">
+        <strong>⚠ Wykryto awarie zbiorcze</strong> – priorytet powiązanych zgłoszeń został automatycznie podniesiony.
+        <ul>
+            @foreach (var o in Model.Outages)
+            {
+                <li>@o.Kind.ToPl() – @o.Address (@Model.EstateName(o.EstateId)), zgłoszeń: @o.Count</li>
+            }
+        </ul>
+    </div>
+}
 
 <div class="page-head">
     <h1>Tablica zgłoszeń</h1>
@@ -25,6 +39,7 @@
             </div>
         </details>
     }
+    <label class="check"><input type="checkbox" name="Overdue" value="true" checked="@Model.Overdue" /> Tylko po terminie</label>
     <label class="check"><input type="checkbox" name="Mine" value="true" checked="@Model.Mine" /> Tylko moje</label>
     <button class="btn btn-small" type="submit">Filtruj</button>
     <a class="btn btn-small btn-secondary" asp-page="Index">Wyczyść</a>
@@ -42,9 +57,22 @@
             }
             @foreach (var i in items)
             {
-                <a class="ticket @i.Priority.Css()" asp-page="Details" asp-route-id="@i.Id">
+                <a class="ticket @i.EffectivePriority.Css()" asp-page="Details" asp-route-id="@i.Id">
                     <strong>@i.Title</strong>
-                    <span><span class="badge @i.Priority.Css()">Priorytet: @i.Priority.ToPl()</span></span>
+                    <span class="badges">
+                        <span class="badge @i.EffectivePriority.Css()">Priorytet: @i.EffectivePriority.ToPl()</span>
+                        @if (i.InMassOutage) { <span class="badge outage">Awaria zbiorcza</span> }
+                        @if (SlaRules.IsOverdue(i, Model.Now)) { <span class="badge sla-over">Po terminie</span> }
+                    </span>
+                    @if (SlaRules.IsOpen(i.Status))
+                    {
+                        var left = SlaRules.Remaining(i.EffectivePriority, i.CreatedAt, Model.Now);
+                        var limit = SlaRules.Limit(i.EffectivePriority);
+                        var cls = left < TimeSpan.Zero ? "over" : (left < limit * 0.25 ? "soon" : "ok");
+                        <span class="sla-line @cls">
+                            ⏱ @(left < TimeSpan.Zero ? "Termin przekroczony o " + SlaRules.Format(left) : "Pozostało " + SlaRules.Format(left) + " na rozwiązanie")
+                        </span>
+                    }
                     <span class="small">📍 @i.Address — @i.Location</span>
                     @if (i.Worker is not null) { <span class="small">🔧 @i.Worker.FullName</span> }
                     <span class="small muted">

@@ -44,6 +44,14 @@ public static class IncidentPriorityRules
     private static Regex R(string pattern) =>
         new(pattern, RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    /// <summary>Podniesienie priorytetu o jeden stopień (minimum Wysoki) – używane przy awarii zbiorczej.</summary>
+    public static IncidentPriority Escalate(IncidentPriority priority) => priority switch
+    {
+        IncidentPriority.Low or IncidentPriority.Normal => IncidentPriority.High,
+        IncidentPriority.High => IncidentPriority.Critical,
+        _ => priority
+    };
+
     public static PrioritySuggestion Suggest(string? title, string? description)
     {
         var text = TextNormalizer.Normalize($"{title} {description}");

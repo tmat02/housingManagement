@@ -74,3 +74,29 @@ public static class AuthHelper
             new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7) });
     }
 }
+
+public static class SpecialtyExtensions
+{
+    public static string ToPl(this WorkerSpecialty s) => s switch
+    {
+        WorkerSpecialty.General => "Ogólny",
+        WorkerSpecialty.Plumber => "Hydraulik",
+        WorkerSpecialty.Electrician => "Elektryk",
+        WorkerSpecialty.Gas => "Gazownik",
+        WorkerSpecialty.Elevator => "Technik wind",
+        WorkerSpecialty.Grounds => "Teren i porządek",
+        _ => s.ToString()
+    };
+}
+
+public static class OutageKindExtensions
+{
+    public static string ToPl(this OutageKind k) => k switch
+    {
+        OutageKind.Electricity => "brak prądu",
+        OutageKind.Water => "brak wody",
+        OutageKind.Heating => "brak ogrzewania",
+        OutageKind.Gas => "brak gazu",
+        _ => k.ToString()
+    };
+}

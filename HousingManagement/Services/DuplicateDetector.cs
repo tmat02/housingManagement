@@ -38,6 +38,10 @@ public static class DuplicateDetector
         return result.OrderByDescending(r => r.Score).ToList();
     }
 
+    /// <summary>Klucz budynku: znormalizowany adres bez ozdobników („ul.”, „os.”), niezależny od kolejności słów.</summary>
+    public static string AddressKey(string? address) =>
+        string.Join(' ', AddressSet(address).OrderBy(t => t, StringComparer.Ordinal));
+
     private static HashSet<string> AddressSet(string? address) =>
         TextNormalizer.Tokens(address).Where(t => !AddressNoise.Contains(t)).ToHashSet();
 

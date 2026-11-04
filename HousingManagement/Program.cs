@@ -20,6 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(connectionString));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<OutageService>();
 
 // --- Uwierzytelnianie cookie + role ---
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

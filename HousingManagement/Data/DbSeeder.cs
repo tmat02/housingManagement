@@ -48,6 +48,9 @@ public static class DbSeeder
         if (!await ColumnExists("Incidents", "PriorityIsAuto"))
             await Exec("ALTER TABLE Incidents ADD COLUMN PriorityIsAuto INTEGER NOT NULL DEFAULT 1");
 
+        if (!await ColumnExists("Workers", "Specialization"))
+            await Exec("ALTER TABLE Workers ADD COLUMN Specialization INTEGER NOT NULL DEFAULT 0");
+
         if (wasClosed) await conn.CloseAsync();
 
         if (!await db.Estates.AnyAsync())

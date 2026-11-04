@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HousingManagement.Models;
 
@@ -22,6 +23,9 @@ public class Worker
 
     [Required, StringLength(80)]
     public string LastName { get; set; } = "";
+
+    /// <summary>Specjalizacja – używana do sugerowania pracownika dla zgłoszenia.</summary>
+    public WorkerSpecialty Specialization { get; set; } = WorkerSpecialty.General;
 
     public List<Incident> Incidents { get; set; } = new();
 
@@ -100,6 +104,15 @@ public class Incident
 
     public List<IncidentPhoto> Photos { get; set; } = new();
     public List<IncidentComment> Comments { get; set; } = new();
+
+    // --- Pola wyliczane (nie zapisywane w bazie) ---
+
+    /// <summary>Priorytet po uwzględnieniu awarii zbiorczej (ustawiany przez OutageService).</summary>
+    [NotMapped] public IncidentPriority? EffectivePriorityOverride { get; set; }
+    [NotMapped] public IncidentPriority EffectivePriority => EffectivePriorityOverride ?? Priority;
+
+    /// <summary>Czy zgłoszenie należy do wykrytej awarii zbiorczej.</summary>
+    [NotMapped] public bool InMassOutage { get; set; }
 }
 
 public class IncidentPhoto
