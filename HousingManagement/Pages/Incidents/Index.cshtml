@@ -1,0 +1,52 @@
+@page
+@model HousingManagement.Pages.Incidents.IndexModel
+@{ ViewData["Title"] = "Tablica zgłoszeń"; }
+
+<div class="page-head">
+    <h1>Tablica zgłoszeń</h1>
+    <a class="btn" asp-page="Create">+ Nowe zgłoszenie</a>
+</div>
+
+<form method="get" class="filters">
+    <input name="Q" value="@Model.Q" placeholder="Szukaj (tytuł, adres, miejsce)…" />
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <select name="EstateId">
+            <option value="">Wszystkie osiedla</option>
+            @foreach (var e in Model.Estates)
+            {
+                <option value="@e.Id" selected="@(Model.EstateId == e.Id)">@e.Name</option>
+            }
+        </select>
+    }
+    <label class="check"><input type="checkbox" name="Mine" value="true" checked="@Model.Mine" /> Tylko moje</label>
+    <button class="btn btn-small" type="submit">Filtruj</button>
+    <a class="btn btn-small btn-secondary" asp-page="Index">Wyczyść</a>
+</form>
+
+<div class="board">
+    @foreach (var status in Model.Columns)
+    {
+        var items = Model.Incidents.Where(i => i.Status == status).ToList();
+        <section class="column">
+            <h2><span class="badge @status.Css()">@status.ToPl()</span> <span class="count">@items.Count</span></h2>
+            @if (items.Count == 0)
+            {
+                <p class="muted small">Brak zgłoszeń.</p>
+            }
+            @foreach (var i in items)
+            {
+                <a class="ticket" asp-page="Details" asp-route-id="@i.Id">
+                    <strong>@i.Title</strong>
+                    <span class="small">📍 @i.Address — @i.Location</span>
+                    @if (i.Worker is not null) { <span class="small">🔧 @i.Worker.FullName</span> }
+                    <span class="small muted">
+                        @i.Reporter?.FullName · @i.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        @if (User.IsInRole(Roles.Admin)) { <text> · @i.Estate?.Name</text> }
+                        @if (i.Photos.Count > 0) { <text> · 📷 @i.Photos.Count</text> }
+                    </span>
+                </a>
+            }
+        </section>
+    }
+</div>

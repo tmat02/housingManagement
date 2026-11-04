@@ -1,0 +1,28 @@
+@page
+@model HousingManagement.Pages.IndexModel
+@{ ViewData["Title"] = "Strona główna"; }
+
+<section class="hero">
+    <h1>Zgłaszaj problemy na swoim osiedlu – szybko i w jednym miejscu</h1>
+    <p>
+        Portal dla mieszkańców wspólnot mieszkaniowych. Zgłoś awarię, usterkę lub inny incydent
+        (wraz ze zdjęciami), śledź jego status na wspólnej tablicy i otrzymuj komentarze od administracji.
+    </p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn" asp-page="/Incidents/Index">Przejdź do tablicy zgłoszeń</a>
+    }
+    else
+    {
+        <div class="hero-actions">
+            <a class="btn" asp-page="/Account/Login">Zaloguj się</a>
+            <a class="btn btn-secondary" asp-page="/Account/Register">Załóż konto</a>
+        </div>
+    }
+</section>
+
+<section class="features">
+    <div class="card"><h3>📝 Zgłaszanie</h3><p>Opisz problem, wskaż adres i miejsce, dodaj zdjęcia.</p></div>
+    <div class="card"><h3>📌 Tablica</h3><p>Zobacz zgłoszenia mieszkańców swojego osiedla pogrupowane według statusu.</p></div>
+    <div class="card"><h3>✅ Statusy</h3><p>Utworzono, przetwarzanie, anulowane lub rozwiązane – z komentarzem administratora.</p></div>
+</section>

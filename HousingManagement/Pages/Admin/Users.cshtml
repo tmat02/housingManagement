@@ -1,0 +1,53 @@
+@page
+@model HousingManagement.Pages.Admin.UsersModel
+@{ ViewData["Title"] = "Użytkownicy"; }
+
+<h1>Użytkownicy</h1>
+
+@foreach (var group in new[] {
+    ("Oczekujące na akceptację", Model.Pending, "pending"),
+    ("Aktywne konta użytkowników", Model.Active, "active"),
+    ("Administratorzy", Model.Admins, "admins"),
+    ("Zablokowane konta", Model.Blocked, "blocked") })
+{
+    <h2>@group.Item1 (@group.Item2.Count)</h2>
+    @if (group.Item2.Count == 0)
+    {
+        <p class="muted">Brak.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+        <table>
+            <thead><tr><th>Imię i nazwisko</th><th>E-mail</th><th>Telefon</th><th>Adres</th><th>Osiedle</th><th>Rola</th><th>Akcje</th></tr></thead>
+            <tbody>
+            @foreach (var u in group.Item2)
+            {
+                <tr>
+                    <td>@u.FullName</td><td>@u.Email</td><td>@u.Phone</td><td>@u.Address</td><td>@u.Estate?.Name</td><td>@u.Role</td>
+                    <td class="actions">
+                        <a class="btn btn-small btn-secondary" asp-page="EditUser" asp-route-id="@u.Id">Edytuj</a>
+                        @if (u.Role != Roles.Admin)
+                        {
+                            @if (group.Item3 == "pending")
+                            {
+                                <form method="post" asp-page-handler="Approve" asp-route-id="@u.Id"><button class="btn btn-small" type="submit">Zaakceptuj</button></form>
+                            }
+                            else if (group.Item3 == "active")
+                            {
+                                <form method="post" asp-page-handler="Block" asp-route-id="@u.Id" onsubmit="return confirm('Zablokować to konto? Użytkownik nie będzie mógł się zalogować.');"><button class="btn btn-small btn-warn" type="submit">Zablokuj</button></form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-page-handler="Unblock" asp-route-id="@u.Id"><button class="btn btn-small" type="submit">Odblokuj</button></form>
+                            }
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@u.Id" onsubmit="return confirm('Usunąć konto wraz ze wszystkimi zgłoszeniami tego użytkownika? Tej operacji nie można cofnąć.');"><button class="btn btn-small btn-danger" type="submit">@(group.Item3 == "pending" ? "Odrzuć" : "Usuń")</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    }
+}

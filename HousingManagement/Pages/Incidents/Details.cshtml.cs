@@ -1,0 +1,101 @@
+using HousingManagement.Data;
+using HousingManagement.Helpers;
+using HousingManagement.Models;
+using HousingManagement.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+
+namespace HousingManagement.Pages.Incidents;
+
+public class DetailsModel(AppDbContext db, IFileStorage storage) : PageModel
+{
+    public Incident Incident { get; set; } = null!;
+    public List<Worker> Workers { get; set; } = new();
+
+    private async Task<Incident?> LoadAsync(int id)
+    {
+        var incident = await db.Incidents
+            .Include(i => i.Estate).Include(i => i.Reporter).Include(i => i.Worker)
+            .Include(i => i.Photos).Include(i => i.Comments).ThenInclude(c => c.Author)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (incident is null) return null;
+        if (!User.IsInRole(Roles.Admin) && incident.EstateId != User.GetEstateId()) return null; // brak dostępu = 404
+        return incident;
+    }
+
+    public async Task<IActionResult> OnGetAsync(int id)
+    {
+        var incident = await LoadAsync(id);
+        if (incident is null) return NotFound();
+        Incident = incident;
+        if (User.IsInRole(Roles.Admin))
+            Workers = await db.Workers.OrderBy(w => w.LastName).ThenBy(w => w.FirstName).ToListAsync();
+        return Page();
+    }
+
+    // Poniższe akcje dostępne tylko dla administratora.
+    public async Task<IActionResult> OnPostStatusAsync(int id, IncidentStatus newStatus)
+    {
+        if (!User.IsInRole(Roles.Admin)) return Forbid();
+        var incident = await db.Incidents.FindAsync(id);
+        if (incident is null) return NotFound();
+        if (!Enum.IsDefined(newStatus)) return BadRequest();
+
+        incident.Status = newStatus;
+        incident.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        TempData["Success"] = "Status zgłoszenia został zmieniony.";
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostAssignAsync(int id, int? workerId)
+    {
+        if (!User.IsInRole(Roles.Admin)) return Forbid();
+        var incident = await db.Incidents.FindAsync(id);
+        if (incident is null) return NotFound();
+        if (workerId.HasValue && !await db.Workers.AnyAsync(w => w.Id == workerId))
+            return BadRequest();
+
+        incident.WorkerId = workerId;
+        incident.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        TempData["Success"] = workerId.HasValue ? "Pracownik odpowiedzialny został przypisany." : "Przypisanie pracownika zostało usunięte.";
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostCommentAsync(int id, string? text)
+    {
+        if (!User.IsInRole(Roles.Admin)) return Forbid();
+        var incident = await db.Incidents.FindAsync(id);
+        if (incident is null) return NotFound();
+
+        text = text?.Trim();
+        if (string.IsNullOrEmpty(text) || text.Length > 2000)
+        {
+            TempData["Error"] = "Komentarz musi mieć od 1 do 2000 znaków.";
+            return RedirectToPage(new { id });
+        }
+
+        db.IncidentComments.Add(new IncidentComment { IncidentId = id, AuthorId = User.GetId(), Text = text });
+        incident.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        TempData["Success"] = "Komentarz został dodany.";
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostDeleteAsync(int id)
+    {
+        if (!User.IsInRole(Roles.Admin)) return Forbid();
+        var incident = await db.Incidents.Include(i => i.Photos).FirstOrDefaultAsync(i => i.Id == id);
+        if (incident is null) return NotFound();
+
+        foreach (var p in incident.Photos) storage.Delete(p.StoredFileName);
+        db.Incidents.Remove(incident);
+        await db.SaveChangesAsync();
+
+        TempData["Success"] = "Zgłoszenie zostało usunięte.";
+        return RedirectToPage("Index");
+    }
+}

@@ -1,0 +1,64 @@
+@page "{id:int}"
+@model HousingManagement.Pages.Admin.EditUserModel
+@{ ViewData["Title"] = "Edycja konta"; }
+
+<p><a asp-page="Users">← Wróć do listy użytkowników</a></p>
+
+<div class="form-card wide">
+    <h1>Edycja konta</h1>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-err"></div>
+
+        <label>Osiedle
+            <select asp-for="Input.EstateId">
+                @foreach (var e in Model.Estates)
+                {
+                    <option value="@e.Id" selected="@(Model.Input.EstateId == e.Id)">@e.Name</option>
+                }
+            </select>
+        </label>
+        <span asp-validation-for="Input.EstateId" class="text-err"></span>
+
+        <div class="row">
+            <label>Imię <input asp-for="Input.FirstName" /></label>
+            <label>Nazwisko <input asp-for="Input.LastName" /></label>
+        </div>
+        <span asp-validation-for="Input.FirstName" class="text-err"></span>
+        <span asp-validation-for="Input.LastName" class="text-err"></span>
+
+        <label>Adres <input asp-for="Input.Address" /></label>
+        <span asp-validation-for="Input.Address" class="text-err"></span>
+
+        <div class="row">
+            <label>Telefon <input asp-for="Input.Phone" type="tel" /></label>
+            <label>E-mail <input asp-for="Input.Email" /></label>
+        </div>
+        <span asp-validation-for="Input.Phone" class="text-err"></span>
+        <span asp-validation-for="Input.Email" class="text-err"></span>
+
+        <div class="row">
+            <label>Rola
+                <select asp-for="Input.Role" disabled="@Model.IsSelf">
+                    <option value="@Roles.User" selected="@(Model.Input.Role == Roles.User)">Użytkownik</option>
+                    <option value="@Roles.Admin" selected="@(Model.Input.Role == Roles.Admin)">Administrator</option>
+                </select>
+            </label>
+            <label>Nowe hasło (zostaw puste, aby nie zmieniać)
+                <input asp-for="Input.NewPassword" autocomplete="new-password" />
+            </label>
+        </div>
+        <span asp-validation-for="Input.NewPassword" class="text-err"></span>
+        @if (Model.IsSelf)
+        {
+            <p class="muted small">To Twoje konto – rola, akceptacja i blokada są zablokowane do edycji.</p>
+        }
+        else
+        {
+            <label class="check"><input type="checkbox" asp-for="Input.IsApproved" /> Konto zaakceptowane</label>
+            <label class="check"><input type="checkbox" asp-for="Input.IsBlocked" /> Konto zablokowane (brak możliwości logowania)</label>
+        }
+
+        <button class="btn" type="submit">Zapisz zmiany</button>
+        <a class="btn btn-secondary" asp-page="Users">Anuluj</a>
+    </form>
+</div>

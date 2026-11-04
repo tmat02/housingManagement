@@ -1,0 +1,23 @@
+@page
+@model HousingManagement.Pages.Incidents.CreateModel
+@{ ViewData["Title"] = "Nowe zgłoszenie"; }
+
+<div class="form-card wide">
+    <h1>Nowe zgłoszenie</h1>
+    <form method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-err"></div>
+
+        <label>Tytuł <input asp-for="Input.Title" placeholder="np. Zepsute oświetlenie na klatce" /></label>
+        <label>Opis problemu <textarea asp-for="Input.Description" rows="5"></textarea></label>
+        <div class="row">
+            <label>Adres <input asp-for="Input.Address" placeholder="ulica, numer budynku" /></label>
+            <label>Miejsce występowania problemu <input asp-for="Input.Location" placeholder="np. klatka B, 2. piętro" /></label>
+        </div>
+        <label>Zdjęcia (max @Model.MaxFiles, do @Model.MaxMb MB każde)
+            <input type="file" name="Photos" multiple accept="image/*" />
+        </label>
+
+        <button class="btn" type="submit">Wyślij zgłoszenie</button>
+        <a class="btn btn-secondary" asp-page="Index">Anuluj</a>
+    </form>
+</div>

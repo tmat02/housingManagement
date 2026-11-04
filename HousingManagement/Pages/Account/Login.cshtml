@@ -1,0 +1,17 @@
+@page
+@model HousingManagement.Pages.Account.LoginModel
+@{ ViewData["Title"] = "Logowanie"; }
+
+<div class="form-card">
+    <h1>Logowanie</h1>
+    <form method="post">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-err"></div>
+        <label>E-mail <input asp-for="Input.Email" autocomplete="username" /></label>
+        <span asp-validation-for="Input.Email" class="text-err"></span>
+        <label>Hasło <input asp-for="Input.Password" autocomplete="current-password" /></label>
+        <span asp-validation-for="Input.Password" class="text-err"></span>
+        <button class="btn" type="submit">Zaloguj</button>
+    </form>
+    <p class="muted">Nie masz konta? <a asp-page="Register">Załóż konto</a></p>
+</div>
