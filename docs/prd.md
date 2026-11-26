@@ -1,13 +1,13 @@
-# PRD – System zarządzania incydentami we wspólnocie mieszkaniowej
+# PRD – Osiedlomat: system zarządzania incydentami we wspólnocie mieszkaniowej
 
 ## 1. Cel i problem
-Mieszkańcy zgłaszają usterki (wyciek, brak prądu, awaria windy) telefonem lub mailem. Zarząd traci przegląd sytuacji, zgłoszenia się dublują, a nikt nie pilnuje terminów. Aplikacja webowa daje jedno miejsce do zgłaszania i obsługi incydentów, z priorytetami, terminami reakcji i podziałem na osiedla.
+Mieszkańcy zgłaszają usterki (wyciek, brak prądu, awaria windy) telefonem lub mailem. Zarząd traci przegląd sytuacji, zgłoszenia się dublują, a nikt nie pilnuje terminów. Osiedlomat to aplikacja webowa z jednym miejscem do zgłaszania i obsługi incydentów, z priorytetami, terminami reakcji i podziałem na osiedla.
 
 ## 2. Użytkownicy i role
 | Rola | Możliwości |
 |---|---|
-| Gość | Strona główna, logowanie, rejestracja. |
-| Użytkownik | Dodaje zgłoszenia (adres, miejsce problemu, zdjęcia), widzi tablicę **tylko swojego osiedla**, filtruje zgłoszenia. |
+| Gość | Strona główna (opis funkcji i kroków działania), logowanie, rejestracja. |
+| Użytkownik | Dodaje zgłoszenia (adres, miejsce problemu, zdjęcia), widzi tablicę **tylko swojego osiedla** wraz z nazwą tego osiedla, filtruje zgłoszenia. |
 | Administrator | Wszystko, co użytkownik, na wszystkich osiedlach, oraz: zmiana statusów, priorytetów, komentarze, przypisywanie pracowników, usuwanie zgłoszeń, zarządzanie osiedlami, pracownikami i kontami, statystyki. |
 
 ## 3. Wymagania funkcjonalne
@@ -21,7 +21,8 @@ Mieszkańcy zgłaszają usterki (wyciek, brak prądu, awaria windy) telefonem lu
 - Statusy: *Utworzono zgłoszenie*, *Przetwarzanie zgłoszenia*, *Anulowane*, *Rozwiązane*. Zmienia je tylko administrator.
 - Zmiana na *Anulowane* lub *Rozwiązane* wymaga komentarza (max 2000 znaków).
 - Tablica w 4 kolumnach (po statusach), wyszukiwarka, filtry „Moje” i „Po terminie”; administrator filtruje po wielu osiedlach.
-- Komentarze administratora, usuwanie zgłoszeń (administrator).
+- Karta zgłoszenia pokazuje priorytet, znacznik „Awaria zbiorcza” i „Po terminie” oraz czas pozostały na rozwiązanie.
+- Komentarze administratora, usuwanie zgłoszeń (administrator). Autor zgłoszenia nie edytuje ani nie usuwa go samodzielnie.
 
 ### 3.3 Logika biznesowa
 1. **Priorytet automatyczny** (Niski / Normalny / Wysoki / Krytyczny) wyliczany z tytułu i opisu (np. gaz, zalanie → krytyczny; graffiti → niski). Administrator może go ręcznie zmienić i wrócić do automatycznego.
@@ -32,19 +33,25 @@ Mieszkańcy zgłaszają usterki (wyciek, brak prądu, awaria windy) telefonem lu
 
 ### 3.4 Słowniki i statystyki
 - Osiedla i pracownicy (imię, nazwisko, specjalizacja) edytowane przez administratora.
-- Strona statystyk: liczby zgłoszeń wg statusów, krytyczne otwarte, po terminie, aktywne awarie zbiorcze.
+- Strona statystyk (administrator): wszystkie i otwarte zgłoszenia, krytyczne otwarte, po terminie, aktywne awarie zbiorcze, rozkład statusów, zestawienie według osiedli, nowe zgłoszenia z ostatnich 30 dni, konta do akceptacji i średni czas rozwiązania.
+
+### 3.5 Strona główna i marka
+- Nazwa aplikacji: **Osiedlomat**, z logo i ikoną karty przeglądarki.
+- Strona główna przedstawia funkcje (zgłaszanie, tablica, priorytety, terminy, duplikaty, awarie zbiorcze, przydział pracowników, komentarze, konta), cztery kroki działania oraz podział na mieszkańców i administrację.
 
 ## 4. Wymagania niefunkcjonalne
 - **Bezpieczeństwo**: uwierzytelnianie cookie, role, hasła hashowane (`IPasswordHasher`), ochrona antiforgery na każdym POST, izolacja danych między osiedlami (także dla zdjęć), sprawdzanie `IsApproved`/`IsBlocked` przy każdym żądaniu (blokada kończy aktywną sesję).
 - **Prostota wdrożenia**: SQLite, brak zewnętrznych usług, konfiguracja w `appsettings.json`.
-- **Wygląd**: stały ciemny motyw, responsywny układ.
+- **Wygląd**: stały ciemny motyw z tłem osiedla, układ dostosowany do węższych ekranów (media queries w `site.css`).
+- **Dane demonstracyjne**: gotowa baza (`SeedData/housing.demo.db`) kopiowana przy pierwszym uruchomieniu, dzięki czemu każdy widzi te same konta, pracowników i zgłoszenia (patrz `infrastructure.md`).
 - **Testowalność**: reguły biznesowe w czystych klasach (`Services/`), testy jednostkowe i integracyjne.
 
 ## 5. Poza zakresem (v1)
-Powiadomienia e-mail/SMS, reset hasła, aplikacja mobilna, integracje z systemami zewnętrznymi, wielojęzyczność.
+Powiadomienia e-mail/SMS, reset i zmiana hasła przez użytkownika, edycja i usuwanie zgłoszenia przez jego autora, aplikacja mobilna, integracje z systemami zewnętrznymi, wielojęzyczność, skalowanie na wiele instancji.
 
 ## 6. Kryteria akceptacji (skrót)
 - Użytkownik nie zobaczy i nie otworzy zgłoszenia ani zdjęcia z innego osiedla.
 - Zwykły użytkownik nie wykona żadnej akcji administratora.
 - Zgłoszenia nie da się zamknąć bez komentarza.
+- Użytkownik na tablicy widzi nazwę swojego osiedla.
 - Trzy zgłoszenia „brak prądu” z jednego adresu tworzą awarię zbiorczą i podnoszą priorytet.
