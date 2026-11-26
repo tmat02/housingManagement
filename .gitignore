@@ -4,3 +4,6 @@ obj/
 *.user
 HousingManagement/App_Data/
 HousingManagement/Uploads/
+
+# Docker
+.env

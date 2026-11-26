@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+.git/
+.github/
+docs/
+HousingManagement.Tests/
+# lokalna baza i zdjęcia nie mogą trafić do obrazu (baza demo jest w SeedData i zostaje)
+HousingManagement/App_Data/
+HousingManagement/Uploads/
+*.md
+.env

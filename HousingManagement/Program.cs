@@ -6,6 +6,7 @@ using HousingManagement.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,6 +29,12 @@ if (builder.Configuration.GetValue("Seed:UseDemoData", false))
     }
 }
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(connectionString));
+
+// --- Klucze ochrony danych (ciasteczka, tokeny antiforgery): w kontenerze trzeba je trzymać na trwałym wolumenie,
+// inaczej po odtworzeniu kontenera wszyscy zostaliby wylogowani. Ustaw DataProtection:KeysPath, aby je zapisać w katalogu.
+var keysPath = builder.Configuration["DataProtection:KeysPath"];
+if (!string.IsNullOrWhiteSpace(keysPath))
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath)).SetApplicationName("Osiedlomat");
 
 // --- Pliki: lokalny folder konfigurowalny w appsettings.json (sekcja "Storage") ---
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));

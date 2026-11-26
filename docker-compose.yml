@@ -1,0 +1,48 @@
+# Osiedlomat: uruchomienie na serwerze
+#   1. cp .env.example .env   i uzupełnij ADMIN_PASSWORD
+#   2. docker compose up -d --build
+#   3. aplikacja: http://SERWER:8080  (albo z HTTPS: patrz profil "https" poniżej)
+services:
+  app:
+    build: .
+    image: osiedlomat:latest
+    container_name: osiedlomat
+    restart: unless-stopped
+    ports:
+      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"   # aplikacja za reverse proxy widzi właściwy schemat (https)
+      ConnectionStrings__Default: "Data Source=/data/housing.db"
+      Storage__UploadPath: /data/uploads
+      DataProtection__KeysPath: /data/keys
+      Seed__UseDemoData: "${SEED_DEMO_DATA:-false}"
+      Seed__AdminEmail: "${ADMIN_EMAIL:-admin@osiedle.local}"
+      Seed__AdminPassword: "${ADMIN_PASSWORD:?Ustaw ADMIN_PASSWORD w pliku .env}"
+    volumes:
+      - osiedlomat-data:/data
+
+  # Opcjonalny reverse proxy z automatycznym certyfikatem HTTPS (Let's Encrypt).
+  # Włączenie:  docker compose --profile https up -d --build
+  # Wymaga: DOMAIN w .env (bez niego Caddy użyje "localhost"), rekordu DNS wskazującego na serwer i otwartych portów 80 i 443.
+  caddy:
+    image: caddy:2
+    container_name: osiedlomat-caddy
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  osiedlomat-data:
+  caddy-data:
+  caddy-config:

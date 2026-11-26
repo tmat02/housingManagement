@@ -50,3 +50,14 @@ coraz więcej z nich będzie „po terminie”. Plik `App_Data/housing.db` nie j
 - Schemat bazy tworzony przez `EnsureCreated()` (bez migracji EF). Po zmianie modelu usuń `App_Data/housing.db` albo dodaj migracje.
 - Zdjęcia nie są publiczne – serwowane przez `/files/{id}` tylko zalogowanym użytkownikom z tego samego osiedla (i administratorom).
 - Przed wdrożeniem produkcyjnym zmień hasło admina i włącz HTTPS.
+
+## Docker (wdrożenie na serwerze)
+Wymagany Docker z pluginem Compose. Dane (baza, zdjęcia, klucze sesji) są na wolumenie `osiedlomat-data`, więc przetrwają aktualizacje kontenera.
+```
+cp .env.example .env          # uzupełnij ADMIN_PASSWORD
+docker compose up -d --build  # aplikacja pod http://SERWER:8080
+```
+- **HTTPS:** ustaw `DOMAIN` w `.env`, `HTTP_BIND=127.0.0.1`, skieruj DNS na serwer, otwórz porty 80 i 443 i uruchom `docker compose --profile https up -d --build` (Caddy sam pobierze certyfikat).
+- **Aktualizacja:** `git pull && docker compose up -d --build` (dane zostają).
+- **Kopia zapasowa:** `docker run --rm -v osiedlomat_osiedlomat-data:/data -v "$PWD":/backup alpine tar czf /backup/osiedlomat-data.tgz -C /data .` (nazwa wolumenu ma prefiks katalogu projektu; sprawdź `docker volume ls`).
+- Pierwsze logowanie: `ADMIN_EMAIL` i `ADMIN_PASSWORD` z `.env`. `SEED_DEMO_DATA=true` ładuje konta demo (hasło `Pass`), nie używaj tego na produkcji.
