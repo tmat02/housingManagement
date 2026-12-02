@@ -1,0 +1,37 @@
+@page
+@model HousingManagement.Pages.Admin.EstatesModel
+@{ ViewData["Title"] = "Osiedla"; }
+
+<h1>Osiedla</h1>
+<p class="muted">Lista wybierana przez użytkowników podczas zakładania konta.</p>
+
+<form method="post" asp-page-handler="Add" class="inline-form">
+    <input name="name" placeholder="Nazwa nowego osiedla" required maxlength="120" />
+    <button class="btn" type="submit">Dodaj osiedle</button>
+</form>
+
+<div class="table-wrap">
+<table>
+    <thead><tr><th>Nazwa</th><th>Użytkownicy</th><th>Zgłoszenia</th><th>Akcje</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Estates)
+    {
+        <tr>
+            <td>
+                <form method="post" asp-page-handler="Rename" asp-route-id="@e.Id" class="inline-form">
+                    <input name="name" value="@e.Name" required maxlength="120" />
+                    <button class="btn btn-small btn-secondary" type="submit">Zapisz nazwę</button>
+                </form>
+            </td>
+            <td>@e.UserCount</td>
+            <td>@e.IncidentCount</td>
+            <td class="actions">
+                <form method="post" asp-page-handler="Delete" asp-route-id="@e.Id" onsubmit="return confirm('Usunąć osiedle?');">
+                    <button class="btn btn-small btn-danger" type="submit">Usuń</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

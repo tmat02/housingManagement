@@ -1,0 +1,170 @@
+@page "{id:int}"
+@using HousingManagement.Services
+@model HousingManagement.Pages.Incidents.DetailsModel
+@{
+    ViewData["Title"] = Model.Incident.Title;
+    var isAdmin = User.IsInRole(Roles.Admin);
+    var isOpen = SlaRules.IsOpen(Model.Incident.Status);
+    var isOverdue = SlaRules.IsOverdue(Model.Incident, Model.Now);
+    var slaDeadline = SlaRules.Deadline(Model.Incident.EffectivePriority, Model.Incident.CreatedAt);
+    var slaRemaining = SlaRules.Remaining(Model.Incident.EffectivePriority, Model.Incident.CreatedAt, Model.Now);
+}
+
+<p><a asp-page="Index">← Wróć do tablicy</a></p>
+
+<div class="detail">
+    <div class="detail-main">
+        <h1>@Model.Incident.Title</h1>
+        <p>
+            <span class="badge @Model.Incident.Status.Css()">@Model.Incident.Status.ToPl()</span>
+            <span class="badge @Model.Incident.EffectivePriority.Css()">Priorytet: @Model.Incident.EffectivePriority.ToPl()</span>
+            @if (Model.Incident.InMassOutage) { <span class="badge outage">Awaria zbiorcza</span> }
+            @if (isOverdue) { <span class="badge sla-over">Po terminie</span> }
+            <span class="muted small">@(Model.Incident.PriorityIsAuto ? "ustalony automatycznie" : "ustawiony ręcznie")</span>
+        </p>
+
+        @if (Model.Outage is not null)
+        {
+            <div class="alert alert-outage">
+                <strong>⚠ Awaria zbiorcza: @Model.Outage.Kind.ToPl()</strong> – @Model.Outage.Count zgłoszeń z adresu @Model.Outage.Address w ciągu 24 godzin.
+                Priorytet został automatycznie podniesiony (z @Model.Incident.Priority.ToPl() do @Model.Incident.EffectivePriority.ToPl()).
+            </div>
+        }
+        <p class="pre">@Model.Incident.Description</p>
+
+        <dl class="meta">
+            <dt>Adres</dt><dd>@Model.Incident.Address</dd>
+            <dt>Miejsce</dt><dd>@Model.Incident.Location</dd>
+            <dt>Osiedle</dt><dd>@Model.Incident.Estate?.Name</dd>
+            <dt>Odpowiedzialny</dt><dd>@(Model.Incident.Worker?.FullName ?? "— nie przypisano —")</dd>
+            <dt>Termin reakcji</dt>
+            <dd>
+                @if (!isOpen) { <text>zgłoszenie zamknięte</text> }
+                else if (isOverdue) { <span class="text-err">@slaDeadline.ToLocalTime().ToString("dd.MM.yyyy HH:mm") – przekroczony o @SlaRules.Format(slaRemaining)</span> }
+                else { <text>@slaDeadline.ToLocalTime().ToString("dd.MM.yyyy HH:mm") – pozostało @SlaRules.Format(slaRemaining)</text> }
+            </dd>
+            <dt>Zgłaszający</dt><dd>@Model.Incident.Reporter?.FullName</dd>
+            <dt>Utworzono</dt><dd>@Model.Incident.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+            <dt>Ostatnia zmiana</dt><dd>@Model.Incident.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+        </dl>
+
+        @if (Model.Incident.Photos.Count > 0)
+        {
+            <h3>Zdjęcia</h3>
+            <div class="gallery">
+                @foreach (var p in Model.Incident.Photos)
+                {
+                    <a href="/files/@p.Id" target="_blank" rel="noopener"><img src="/files/@p.Id" alt="@p.OriginalFileName" loading="lazy" /></a>
+                }
+            </div>
+        }
+
+        <h3>Komentarze administratora</h3>
+        @if (Model.Incident.Comments.Count == 0)
+        {
+            <p class="muted">Brak komentarzy.</p>
+        }
+        @foreach (var c in Model.Incident.Comments.OrderBy(c => c.CreatedAt))
+        {
+            <div class="comment">
+                <div class="small muted">@c.Author?.FullName · @c.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                <div class="pre">@c.Text</div>
+            </div>
+        }
+
+        @if (isAdmin)
+        {
+            <form method="post" asp-page-handler="Comment" class="stack">
+                <label>Dodaj komentarz <textarea name="text" rows="3" required maxlength="2000"></textarea></label>
+                <button class="btn btn-small" type="submit">Dodaj komentarz</button>
+            </form>
+        }
+    </div>
+
+    @if (isAdmin)
+    {
+        <aside class="detail-side card">
+            <h3>Panel administratora</h3>
+            <form method="post" asp-page-handler="Status" class="stack">
+                <label>Zmień status
+                    <select name="newStatus" id="newStatus">
+                        @foreach (var s in Enum.GetValues<IncidentStatus>())
+                        {
+                            <option value="@s" selected="@(s == Model.Incident.Status)">@s.ToPl()</option>
+                        }
+                    </select>
+                </label>
+                <label>Komentarz <span class="muted small" id="commentHint">(wymagany przy statusie Anulowane lub Rozwiązane)</span>
+                    <textarea name="comment" id="statusComment" rows="3" maxlength="2000" placeholder="Uzasadnienie zmiany statusu…"></textarea>
+                </label>
+                <button class="btn btn-small" type="submit">Zapisz status</button>
+            </form>
+            <hr />
+            <form method="post" asp-page-handler="Priority" class="stack">
+                <label>Priorytet
+                    <select name="priority">
+                        @foreach (var p in Enum.GetValues<IncidentPriority>().OrderByDescending(x => x))
+                        {
+                            <option value="@p" selected="@(p == Model.Incident.Priority)">@p.ToPl()</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn btn-small" type="submit">Zapisz priorytet</button>
+            </form>
+            <form method="post" asp-page-handler="AutoPriority" class="stack">
+                <button class="btn btn-small btn-secondary" type="submit">Ustaw automatycznie</button>
+            </form>
+            <hr />
+            @if (Model.Suggestion is not null)
+            {
+                <div class="suggest">
+                    <div class="small muted">Sugerowany pracownik</div>
+                    <strong>@Model.Suggestion.Name</strong>
+                    <div class="small muted">
+                        @Model.Suggestion.Specialty.ToPl() · otwartych zgłoszeń: @Model.Suggestion.OpenCount
+                        @if (Model.Suggestion.Reasons.Count > 0) { <text><br />wykryto: @(string.Join(", ", Model.Suggestion.Reasons))</text> }
+                        @if (!Model.Suggestion.ExactMatch) { <text><br />brak pracownika o pasującej specjalizacji</text> }
+                    </div>
+                    <form method="post" asp-page-handler="AssignSuggested">
+                        <button class="btn btn-small" type="submit">Przypisz sugerowanego</button>
+                    </form>
+                </div>
+            }
+            <form method="post" asp-page-handler="Assign" class="stack">
+                <label>Pracownik odpowiedzialny
+                    <select name="workerId">
+                        <option value="">— brak —</option>
+                        @foreach (var w in Model.Workers)
+                        {
+                            <option value="@w.Id" selected="@(w.Id == Model.Incident.WorkerId)">@w.FullName</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn btn-small" type="submit">Przypisz</button>
+            </form>
+            <hr />
+            <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Usunąć to zgłoszenie wraz ze zdjęciami?');">
+                <button class="btn btn-danger btn-small" type="submit">Usuń zgłoszenie</button>
+            </form>
+        </aside>
+    }
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    const select = document.getElementById('newStatus');
+    const comment = document.getElementById('statusComment');
+    if (!select || !comment) return;
+    const current = '@Model.Incident.Status';
+    const required = ['Cancelled', 'Resolved'];
+    function update() {
+        const need = required.includes(select.value) && select.value !== current;
+        comment.required = need;
+        comment.classList.toggle('needs-comment', need);
+    }
+    select.addEventListener('change', update);
+    update();
+})();
+</script>
+}

@@ -1,0 +1,49 @@
+@page
+@model HousingManagement.Pages.Account.RegisterModel
+@{ ViewData["Title"] = "Rejestracja"; }
+
+<div class="form-card">
+    <h1>Załóż konto</h1>
+    <p class="muted">Po rejestracji konto musi zostać zaakceptowane przez administratora, zanim będziesz mógł się zalogować.</p>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-err"></div>
+
+        <label>Osiedle
+            <select asp-for="Input.EstateId">
+                <option value="">— wybierz osiedle —</option>
+                @foreach (var e in Model.Estates)
+                {
+                    <option value="@e.Id" selected="@(Model.Input.EstateId == e.Id)">@e.Name</option>
+                }
+            </select>
+        </label>
+        <span asp-validation-for="Input.EstateId" class="text-err"></span>
+
+        <div class="row">
+            <label>Imię <input asp-for="Input.FirstName" /></label>
+            <label>Nazwisko <input asp-for="Input.LastName" /></label>
+        </div>
+        <span asp-validation-for="Input.FirstName" class="text-err"></span>
+        <span asp-validation-for="Input.LastName" class="text-err"></span>
+
+        <label>Adres zamieszkania (ulica, nr budynku/lokalu) <input asp-for="Input.Address" /></label>
+        <span asp-validation-for="Input.Address" class="text-err"></span>
+
+        <div class="row">
+            <label>Telefon <input asp-for="Input.Phone" type="tel" /></label>
+            <label>E-mail <input asp-for="Input.Email" autocomplete="username" /></label>
+        </div>
+        <span asp-validation-for="Input.Phone" class="text-err"></span>
+        <span asp-validation-for="Input.Email" class="text-err"></span>
+
+        <div class="row">
+            <label>Hasło <input asp-for="Input.Password" autocomplete="new-password" /></label>
+            <label>Powtórz hasło <input asp-for="Input.ConfirmPassword" autocomplete="new-password" /></label>
+        </div>
+        <span asp-validation-for="Input.Password" class="text-err"></span>
+        <span asp-validation-for="Input.ConfirmPassword" class="text-err"></span>
+
+        <button class="btn" type="submit">Zarejestruj</button>
+    </form>
+    <p class="muted">Masz już konto? <a asp-page="Login">Zaloguj się</a></p>
+</div>

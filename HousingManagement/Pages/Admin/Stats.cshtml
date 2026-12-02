@@ -1,0 +1,63 @@
+@page
+@model HousingManagement.Pages.Admin.StatsModel
+@{ ViewData["Title"] = "Statystyki"; }
+
+<h1>Statystyki zgłoszeń</h1>
+
+<div class="stats">
+    <div class="card stat"><div class="num">@Model.Total</div><div>Wszystkie zgłoszenia</div></div>
+    <div class="card stat"><div class="num">@Model.Open</div><div>Otwarte (utworzone + w trakcie)</div></div>
+    <div class="card stat"><div class="num">@Model.CriticalOpen</div><div><span class="badge pr-critical">Krytyczne</span> otwarte</div></div>
+    <div class="card stat"><div class="num">@Model.OverdueCount</div><div><span class="badge sla-over">Po terminie</span> (SLA)</div></div>
+    <div class="card stat"><div class="num">@Model.Outages.Count</div><div><span class="badge outage">Awarie zbiorcze</span> aktywne</div></div>
+    @foreach (var s in Enum.GetValues<IncidentStatus>())
+    {
+        <div class="card stat"><div class="num">@Model.ByStatus[s]</div><div><span class="badge @s.Css()">@s.ToPl()</span></div></div>
+    }
+    <div class="card stat"><div class="num">@Model.Last30Days</div><div>Nowe w ostatnich 30 dniach</div></div>
+    <div class="card stat"><div class="num">@Model.PendingUsers</div><div>Konta do akceptacji</div></div>
+    <div class="card stat"><div class="num">@(Model.AvgResolutionDays?.ToString("0.0") ?? "–")</div><div>Śr. czas rozwiązania (dni)</div></div>
+</div>
+
+@if (Model.Outages.Count > 0)
+{
+    <div class="alert alert-outage">
+        <strong>⚠ Aktywne awarie zbiorcze</strong>
+        <ul>
+            @foreach (var o in Model.Outages)
+            {
+                <li>@o.Kind.ToPl() – @o.Address (@(Model.EstateNames.GetValueOrDefault(o.EstateId, ""))), zgłoszeń: @o.Count</li>
+            }
+        </ul>
+    </div>
+}
+
+<h2>Rozkład statusów</h2>
+<div class="bars">
+    @foreach (var s in Enum.GetValues<IncidentStatus>())
+    {
+        var pct = Model.Total == 0 ? 0 : Model.ByStatus[s] * 100.0 / Model.Total;
+        <div class="bar-row">
+            <span class="bar-label">@s.ToPl()</span>
+            <div class="bar-track"><div class="bar-fill @s.Css()" style="width:@pct.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+            <span class="bar-val">@Model.ByStatus[s]</span>
+        </div>
+    }
+</div>
+
+<h2>Według osiedli</h2>
+<div class="table-wrap">
+<table>
+    <thead>
+        <tr><th>Osiedle</th><th>Razem</th>
+        @foreach (var s in Enum.GetValues<IncidentStatus>()) { <th>@s.ToPl()</th> }</tr>
+    </thead>
+    <tbody>
+    @foreach (var r in Model.ByEstate)
+    {
+        <tr><td>@r.Name</td><td>@r.Total</td>
+        @foreach (var s in Enum.GetValues<IncidentStatus>()) { <td>@r.Counts[s]</td> }</tr>
+    }
+    </tbody>
+</table>
+</div>

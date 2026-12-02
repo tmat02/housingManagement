@@ -1,0 +1,55 @@
+@page
+@model HousingManagement.Pages.Admin.WorkersModel
+@{ ViewData["Title"] = "Pracownicy"; }
+
+<h1>Pracownicy</h1>
+<p class="muted">Osoby, które administrator może przypisać jako odpowiedzialne za zgłoszenie. Specjalizacja służy do automatycznej sugestii pracownika.</p>
+
+<form method="post" asp-page-handler="Add" class="inline-form">
+    <input name="firstName" placeholder="Imię" required maxlength="80" />
+    <input name="lastName" placeholder="Nazwisko" required maxlength="80" />
+    <select name="specialty">
+        @foreach (var s in Enum.GetValues<WorkerSpecialty>())
+        {
+            <option value="@s">@s.ToPl()</option>
+        }
+    </select>
+    <button class="btn" type="submit">Dodaj pracownika</button>
+</form>
+
+<div class="table-wrap">
+<table>
+    <thead><tr><th>Imię, nazwisko i specjalizacja</th><th>Otwarte zgłoszenia</th><th>Wszystkie zgłoszenia</th><th>Akcje</th></tr></thead>
+    <tbody>
+    @foreach (var w in Model.Workers)
+    {
+        <tr>
+            <td>
+                <form method="post" asp-page-handler="Edit" asp-route-id="@w.Id" class="inline-form">
+                    <input name="firstName" value="@w.FirstName" required maxlength="80" />
+                    <input name="lastName" value="@w.LastName" required maxlength="80" />
+                    <select name="specialty">
+                        @foreach (var s in Enum.GetValues<WorkerSpecialty>())
+                        {
+                            <option value="@s" selected="@(s == w.Specialty)">@s.ToPl()</option>
+                        }
+                    </select>
+                    <button class="btn btn-small btn-secondary" type="submit">Zapisz</button>
+                </form>
+            </td>
+            <td>@w.OpenCount</td>
+            <td>@w.IncidentCount</td>
+            <td class="actions">
+                <form method="post" asp-page-handler="Delete" asp-route-id="@w.Id" onsubmit="return confirm('Usunąć pracownika? Jego zgłoszenia pozostaną bez przypisanej osoby.');">
+                    <button class="btn btn-small btn-danger" type="submit">Usuń</button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (Model.Workers.Count == 0)
+    {
+        <tr><td colspan="4" class="muted">Brak pracowników.</td></tr>
+    }
+    </tbody>
+</table>
+</div>

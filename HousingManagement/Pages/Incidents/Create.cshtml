@@ -1,0 +1,94 @@
+@page
+@model HousingManagement.Pages.Incidents.CreateModel
+@{ ViewData["Title"] = "Nowe zgłoszenie"; }
+
+<div class="form-card wide">
+    <h1>Nowe zgłoszenie</h1>
+    <form method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-err"></div>
+
+        <label>Tytuł <input asp-for="Input.Title" placeholder="np. Zepsute oświetlenie na klatce" /></label>
+        <label>Opis problemu <textarea asp-for="Input.Description" rows="5"></textarea></label>
+        <div class="row">
+            <label>Adres <input asp-for="Input.Address" placeholder="ulica, numer budynku" /></label>
+            <label>Miejsce występowania problemu <input asp-for="Input.Location" placeholder="np. klatka B, 2. piętro" /></label>
+        </div>
+        <div id="smart" class="smart" hidden>
+            <div id="smart-priority"></div>
+            <div id="smart-dups" class="smart-dups"></div>
+        </div>
+
+        <label>Zdjęcia (max @Model.MaxFiles, do @Model.MaxMb MB każde)
+            <input type="file" name="Photos" multiple accept="image/*" />
+        </label>
+
+        <button class="btn" type="submit">Wyślij zgłoszenie</button>
+        <a class="btn btn-secondary" asp-page="Index">Anuluj</a>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    const fields = { title: 'Input_Title', description: 'Input_Description', address: 'Input_Address', location: 'Input_Location' };
+    const box = document.getElementById('smart');
+    const prio = document.getElementById('smart-priority');
+    const dups = document.getElementById('smart-dups');
+    let timer = null;
+
+    function value(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+    async function refresh() {
+        const p = new URLSearchParams({ handler: 'Preview' });
+        for (const k in fields) p.set(k, value(fields[k]));
+        if (!p.get('title') && !p.get('description')) { box.hidden = true; return; }
+        try {
+            const r = await fetch(location.pathname + '?' + p.toString(), { headers: { 'Accept': 'application/json' } });
+            if (!r.ok) return;
+            render(await r.json());
+        } catch (e) { /* podgląd jest opcjonalny */ }
+    }
+
+    function render(d) {
+        box.hidden = false;
+        prio.textContent = '';
+        const label = document.createElement('span');
+        label.textContent = 'Sugerowany priorytet: ';
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + d.css;
+        badge.textContent = d.label;
+        prio.append(label, badge);
+        if (d.reasons && d.reasons.length) {
+            const why = document.createElement('span');
+            why.className = 'muted small';
+            why.textContent = ' (wykryto: ' + d.reasons.join(', ') + ')';
+            prio.append(why);
+        }
+
+        dups.textContent = '';
+        if (d.duplicates && d.duplicates.length) {
+            const warn = document.createElement('div');
+            warn.className = 'alert alert-warn';
+            warn.textContent = 'Podobne otwarte zgłoszenie już istnieje – sprawdź, zanim dodasz kolejne:';
+            const ul = document.createElement('ul');
+            d.duplicates.forEach(x => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
+                a.textContent = x.title;
+                li.append(a);
+                ul.append(li);
+            });
+            warn.append(ul);
+            dups.append(warn);
+        }
+    }
+
+    for (const k in fields) {
+        const el = document.getElementById(fields[k]);
+        if (el) el.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 400); });
+    }
+    refresh();
+})();
+</script>
+}

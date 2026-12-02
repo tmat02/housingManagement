@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – Osiedlomat</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="/"><img src="~/img/logo.svg" alt="" width="32" height="32" /><span>Osiedlomat</span></a>
+        <nav class="nav">
+            @{
+                var currentPage = (ViewContext.RouteData.Values["page"] as string) ?? "";
+                string Active(string prefix) => currentPage.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? " active" : "";
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                var fullName = User.Identity.Name ?? "";
+                var initials = string.Concat(fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+                <a class="nav-link @(Active("/Incidents/Index") + Active("/Incidents/Details"))" asp-page="/Incidents/Index">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    Tablica
+                </a>
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <a class="nav-link @(Active("/Admin/Stats"))" asp-page="/Admin/Stats">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                        Statystyki
+                    </a>
+                    <a class="nav-link @(Active("/Admin/Users"))" asp-page="/Admin/Users">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11a3 3 0 1 0 0-6M21.5 20c0-2.6-1.5-4.6-3.7-5.5"/></svg>
+                        Użytkownicy
+                    </a>
+                    <a class="nav-link @(Active("/Admin/Estates"))" asp-page="/Admin/Estates">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6-4 6 4v12M15 21V12l6 3v6M2 21h20M7 12h4M7 16h4"/></svg>
+                        Osiedla
+                    </a>
+                    <a class="nav-link @(Active("/Admin/Workers"))" asp-page="/Admin/Workers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M4 18a8 8 0 0 1 16 0M12 6v4M9 10h6"/></svg>
+                        Pracownicy
+                    </a>
+                }
+                <div class="user-chip" title="@fullName">
+                    <span class="avatar">@initials</span>
+                    <span class="user-meta">
+                        <span class="user-name">@fullName</span>
+                        @if (User.IsInRole(Roles.Admin)) { <span class="role-badge">Administrator</span> }
+                    </span>
+                </div>
+                <form method="post" asp-page="/Account/Logout" class="inline">
+                    <button type="submit" class="btn btn-small btn-secondary btn-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        Wyloguj
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="nav-link @(Active("/Account/Login"))" asp-page="/Account/Login">Zaloguj się</a>
+                <a class="btn btn-small" asp-page="/Account/Register">Załóż konto</a>
+            }
+        </nav>
+    </div>
+</header>
+
+@if (User.Identity?.IsAuthenticated == true && !((ViewContext.RouteData.Values["page"] as string) ?? "").StartsWith("/Incidents/Create", StringComparison.OrdinalIgnoreCase))
+{
+    <div class="actionbar container">
+        <a class="btn btn-icon" asp-page="/Incidents/Create">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nowe zgłoszenie
+        </a>
+    </div>
+}
+
+<main class="container">
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-ok">@ok</div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-err">@err</div>
+    }
+    @RenderBody()
+</main>
+
+<footer class="footer container"><strong>Osiedlomat</strong> – portal zgłaszania i obsługi incydentów we wspólnocie mieszkaniowej</footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

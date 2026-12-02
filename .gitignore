@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+HousingManagement/App_Data/
+HousingManagement/Uploads/
+
+# Docker
+.env
